@@ -2,69 +2,56 @@ import { useEffect, useRef, useState } from 'react'
 import { clearChatSkills, compactChat, inspectContext, loadChatSkill, newChat } from '../../services/chat/store.js'
 import { localCall, useEngine, type Engine, type LocalSkill } from '../../services/chat/localTools.js'
 
+/** 保持主面板精简；18 种写作、学习和图表任务收进 /task 子菜单。 */
 export const commands = [
   ['/clear', '开启空白会话，保留原历史'],
   ['/compact', '总结较早上下文，保留最近两轮原文'],
-  ['/context', '查看当前上下文、摘要和已加载 Skill'],
+  ['/context', '查看上下文、摘要和已加载 Skill'],
   ['/skills', '列出本机 Skill'],
-  ['/skill', '加载 Skill · /skill 名称'],
-  ['/unskill', '卸载当前会话的所有 Skill'],
-  ['/explain', '分层讲解概念并给例子'],
-  ['/eli5', '用简单语言和生活类比解释'],
-  ['/summarize', '提炼重点、结论和待办'],
-  ['/translate', '自然翻译并保留术语与语气'],
-  ['/rewrite', '保留原意，改写得更清晰'],
-  ['/proofread', '检查错别字、语法和表达'],
-  ['/email', '起草合适语气的邮件'],
-  ['/plan', '拆成可执行步骤和里程碑'],
-  ['/todo', '提取待办事项和优先级'],
-  ['/brainstorm', '发散多个新颖且可行的点子'],
-  ['/compare', '按关键维度比较并给建议'],
-  ['/quiz', '生成练习题与独立答案区'],
-  ['/flashcards', '整理成问答式记忆卡片'],
-  ['/review', '给出优点、问题和改进方案'],
-  ['/debug', '定位原因并给最小修复方案'],
-  ['/mindmap', '输出可渲染的 Mermaid 思维导图'],
-  ['/flowchart', '输出可渲染的 Mermaid 流程图'],
-  ['/chart', '用 Mermaid 图表展示数据或关系'],
-  ['/help', '显示斜杠命令列表'],
+  ['/skill', '加载本机 Skill · /skill 名称'],
+  ['/unskill', '卸载当前会话的 Skill'],
+  ['/task', '常用任务：讲解、总结、写作、学习、图表'],
+  ['/help', '显示命令与任务用法'],
 ] as const
-const promptModes: Record<string, (text: string) => string> = {
-  '/explain': text => `请循序渐进地讲解下面内容：先给直观解释，再说明关键原理，最后举一个具体例子。根据难度调整深度。\n\n${text}`,
-  '/eli5': text => `请用尽量简单的日常语言解释下面内容，避免术语；用一个贴切的生活类比，再补上一句准确的定义：\n\n${text}`,
-  '/summarize': text => `请总结下面内容，保留核心观点、关键事实、结论和行动项，不添加原文没有的信息：\n\n${text}`,
-  '/translate': text => `请将下面内容翻译成另一种语言，依据原文自动判断目标语言；保留专有名词、格式和原有语气，只输出译文并在必要时简注歧义：\n\n${text}`,
-  '/rewrite': text => `请在不改变事实和原意的前提下，把下面内容改写得更清楚、自然、简洁：\n\n${text}`,
-  '/proofread': text => `请校对下面内容，修正错别字、语法、标点和不自然表达。先给修订稿，再简要列出重要改动：\n\n${text}`,
-  '/email': text => `请根据下面信息起草一封合适的邮件，包含主题、称呼、正文和结尾。缺少的事实用简短占位符，不要臆造：\n\n${text}`,
-  '/plan': text => `请把下面目标转成现实、可执行的计划：按阶段列出步骤、交付结果、时间估算、依赖和风险；信息不足时先说明假设：\n\n${text}`,
-  '/todo': text => `请从下面内容中提取清晰的待办清单，使用 Markdown 复选框，并标注优先级、负责人或截止时间（仅在原文有依据时填写）：\n\n${text}`,
-  '/brainstorm': text => `围绕下面主题提出 10 个有差异、可落地的想法。每个想法用一句话说明价值，并挑出最值得先试的 3 个：\n\n${text}`,
-  '/compare': text => `请比较下面提到的选项，先确认比较对象，再用 Markdown 表格按重要维度对比，最后依据用户目标给出建议；缺少信息时标注未知：\n\n${text}`,
-  '/quiz': text => `围绕下面内容生成 5 道由易到难的测验题。先列题目，再用折叠区或明显分隔线单独放答案与简析，避免一眼看到答案：\n\n${text}`,
-  '/flashcards': text => `把下面内容整理成简明记忆卡片，使用“正面问题 → 背面答案”格式；覆盖核心概念和易混点，每张卡只考一个知识点：\n\n${text}`,
-  '/review': text => `请认真审阅下面内容，按“做得好的地方、具体问题、影响、可执行的修改建议”组织反馈。引用原文依据，不要只给笼统评价：\n\n${text}`,
-  '/debug': text => `请协助排查下面的问题：先总结现象和最可能根因，再给最小复现/检查步骤与修复方案；不要声称运行过未实际运行的代码：\n\n${text}`,
-  '/mindmap': text => `请围绕下面主题创建一张清晰的 Mermaid 思维导图。只输出 mermaid 标记的代码块，使用 mindmap 语法，层级适中、节点短而具体，确保可以直接渲染：\n\n${text}`,
-  '/flowchart': text => `请把下面流程转为 Mermaid 流程图。只输出 mermaid 标记的代码块，使用 flowchart TD 语法；决策节点标清分支，并避免特殊字符导致语法错误：\n\n${text}`,
-  '/chart': text => `请用最适合的 Mermaid 图表展示下面的数据或关系。只输出 mermaid 标记的代码块；优先使用 xychart-beta、pie、timeline 或 quadrantChart，数据不足时改用概念关系图，不得编造数值：\n\n${text}`,
-}
 
-export const argumentsFor: Record<string, string> = {
-  '/skill': '名称',
-  ...Object.fromEntries(Object.keys(promptModes).map(command => [command, '内容'])),
-}
+const tasks = [
+  { id: 'explain', label: '讲解', description: '循序渐进解释原理并举例', prompt: (text: string) => `请循序渐进地讲解下面内容：先给直观解释，再说明关键原理，最后举一个具体例子。根据难度调整深度。\n\n${text}` },
+  { id: 'eli5', label: '简单解释', description: '用日常语言和生活类比说明', prompt: (text: string) => `请用简单日常语言解释下面内容，避免术语；用生活类比说明，再补一句准确的定义。\n\n${text}` },
+  { id: 'summarize', label: '总结', description: '提炼重点、结论和行动项', prompt: (text: string) => `请总结下面内容，保留核心观点、关键事实、结论和行动项，不添加原文没有的信息。\n\n${text}` },
+  { id: 'translate', label: '翻译', description: '保留术语、格式和语气', prompt: (text: string) => `请将下面内容翻译成另一种语言，依据原文自动判断目标语言；保留专有名词、格式和原有语气，只输出译文并在必要时简注歧义。\n\n${text}` },
+  { id: 'rewrite', label: '改写', description: '保留原意，写得更清楚自然', prompt: (text: string) => `请在不改变事实和原意的前提下，把下面内容改写得更清楚、自然、简洁。\n\n${text}` },
+  { id: 'proofread', label: '校对', description: '检查错字、语法与标点', prompt: (text: string) => `请校对下面内容，修正错别字、语法、标点和不自然表达。先给修订稿，再简要列出重要改动。\n\n${text}` },
+  { id: 'email', label: '邮件', description: '起草主题、正文和结尾', prompt: (text: string) => `请根据下面信息起草一封合适的邮件，包含主题、称呼、正文和结尾。缺少的事实用简短占位符，不要臆造。\n\n${text}` },
+  { id: 'plan', label: '计划', description: '拆成步骤、里程碑和风险', prompt: (text: string) => `请把下面目标转成现实、可执行的计划：按阶段列出步骤、交付结果、时间估算、依赖和风险；信息不足时先说明假设。\n\n${text}` },
+  { id: 'todo', label: '待办', description: '抽取任务与优先级', prompt: (text: string) => `请从下面内容中提取清晰的待办清单，使用 Markdown 复选框，并标注优先级、负责人或截止时间（仅在原文有依据时填写）。\n\n${text}` },
+  { id: 'brainstorm', label: '头脑风暴', description: '提出多种新颖可行的点子', prompt: (text: string) => `围绕下面主题提出 10 个有差异、可落地的想法。每个想法用一句话说明价值，并挑出最值得先试的 3 个。\n\n${text}` },
+  { id: 'compare', label: '比较', description: '对比选项并给出适用建议', prompt: (text: string) => `请比较下面提到的选项，先确认比较对象，再用 Markdown 表格按重要维度对比，最后依据用户目标给出建议；缺少信息时标注未知。\n\n${text}` },
+  { id: 'quiz', label: '测验', description: '生成题目并把答案单独放置', prompt: (text: string) => `围绕下面内容生成 5 道由易到难的测验题。先列题目，再用明显分隔线单独放答案与简析，避免一眼看到答案。\n\n${text}` },
+  { id: 'flashcards', label: '记忆卡', description: '生成正面问题与背面答案', prompt: (text: string) => `把下面内容整理成简明记忆卡片，使用“正面问题 → 背面答案”格式；覆盖核心概念和易混点，每张卡只考一个知识点。\n\n${text}` },
+  { id: 'review', label: '审阅', description: '指出优点、问题和修改建议', prompt: (text: string) => `请认真审阅下面内容，按“做得好的地方、具体问题、影响、可执行的修改建议”组织反馈。引用原文依据，不要只给笼统评价。\n\n${text}` },
+  { id: 'debug', label: '排查', description: '分析原因与最小修复方案', prompt: (text: string) => `请协助排查下面的问题：先总结现象和最可能根因，再给最小复现/检查步骤与修复方案；不要声称运行过未实际运行的代码。\n\n${text}` },
+  { id: 'mindmap', label: '思维导图', description: '生成清晰可读的 Mermaid 思维导图', prompt: (text: string) => `请围绕主题生成清晰的 Mermaid 思维导图，只输出 mermaid 代码围栏。最多 12 个节点、最多 4 层；每个节点控制在 12 个汉字以内，避免拥挤，优先用横向布局。\n\n${text}` },
+  { id: 'flowchart', label: '流程图', description: '生成适配聊天宽度的 Mermaid 流程图', prompt: (text: string) => `请把流程转为 Mermaid 流程图，只输出 mermaid 代码围栏。优先 flowchart LR；总节点不超过 12 个、分支标签简短、节点文字不超过两行。流程太复杂时拆成多个小图。\n\n${text}` },
+  { id: 'chart', label: '图表', description: '把数据或关系转成 Mermaid 图表', prompt: (text: string) => `判断图表是否能清楚表达下面的数据或关系；如果可以，只输出 mermaid 代码围栏。图表适配约 640×400 的聊天区域，标签至少 16px 的视觉大小、保持简短，最多 10 个数据项；不编造缺失数值，过多信息时拆图或改用表格。\n\n${text}` },
+] as const
 
+export const argumentsFor: Record<string, string> = { '/skill': '名称', '/task': '类型与内容' }
 export type CommandEntry = { name: string; description: string; argument?: string; value?: string }
+
 export function commandMatches(input: string, skills: string[]): CommandEntry[] {
   const query = input.trimStart().toLowerCase()
   if (query.startsWith('/skill ') && !query.slice(7).includes(' ')) {
     return skills.filter(name => name.toLowerCase().includes(query.slice(7))).slice(0, 12)
       .map(name => ({ name, description: '加载本地 Skill', value: '/skill ' + name }))
   }
+  if (query.startsWith('/task ')) {
+    const taskQuery = query.slice(6)
+    if (taskQuery.includes(' ')) return []
+    return tasks.filter(task => task.id.includes(taskQuery) || task.label.toLowerCase().includes(taskQuery) || task.description.includes(taskQuery))
+      .map(task => ({ name: task.label, description: task.description, value: '/task ' + task.id, argument: '内容' }))
+  }
   if (!/^\/[a-z-]*$/i.test(query)) return []
-  return commands.filter(([name, description]) =>
-    name.startsWith(query) || description.toLowerCase().includes(query.slice(1)))
+  return commands.filter(([name, description]) => name.startsWith(query) || description.toLowerCase().includes(query.slice(1)))
     .map(([name, description]) => ({ name, description, argument: argumentsFor[name] }))
 }
 
@@ -81,13 +68,20 @@ export function useSlashCommands(sessionId: string | null, setText: (value: stri
     const input = value.trim()
     const [name] = input.split(/\s+/, 1)
     const args = input.slice(name.length).trim()
-    const promptMode = promptModes[name]
-    if (promptMode) {
-      if (!args) {
-        setNotice(`请在 ${name} 后输入要处理的内容。`)
+    if (name === '/task') {
+      const split = args.search(/\s/)
+      const taskId = split < 0 ? args : args.slice(0, split)
+      const content = split < 0 ? '' : args.slice(split).trim()
+      const task = tasks.find(item => item.id === taskId)
+      if (!task) {
+        setNotice('用法：/task 类型 内容。输入 /task 后可选讲解、总结、写作、学习或图表任务。')
         return { handled: true }
       }
-      return { handled: false, engine, text: promptMode(args) }
+      if (!content) {
+        setNotice(`请在 /task ${taskId} 后输入内容。`)
+        return { handled: true }
+      }
+      return { handled: false, engine, text: task.prompt(content) }
     }
     if (!commands.some(([command]) => command === name)) return { handled: false, engine, text: value }
     if (busy) return { handled: true }
@@ -115,8 +109,8 @@ export function useSlashCommands(sessionId: string | null, setText: (value: stri
           setNotice('已压缩较早上下文。使用 /context 查看摘要。')
           break
         case '/skills': {
-          const skills = await localCall<string[]>('skills', undefined, controller.signal)
-          setNotice(skills.length ? skills.join('\n') : '未找到本机 Skill。')
+          const available = await localCall<string[]>('skills', undefined, controller.signal)
+          setNotice(available.length ? available.join('\n') : '未找到本机 Skill。')
           break
         }
         case '/skill': {
@@ -126,11 +120,8 @@ export function useSlashCommands(sessionId: string | null, setText: (value: stri
           setNotice('已加载 ' + skill.name + '，后续请求会携带该 Skill 的说明。')
           break
         }
-        case '/unskill':
-          clearChatSkills(sessionId)
-          setNotice('已卸载当前 Skill。')
-          break
-        default: setNotice(commands.map(([command, description]) => command + ' · ' + description).join('\n'))
+        case '/unskill': clearChatSkills(sessionId); setNotice('已卸载当前 Skill。'); break
+        default: setNotice(commands.map(([command, description]) => command + ' · ' + description).join('\n') + '\n任务使用：/task 类型 内容')
       }
     })().catch(error => {
       if (!controller.signal.aborted) setNotice(error.message)

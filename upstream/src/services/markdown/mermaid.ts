@@ -38,6 +38,11 @@ export const renderMermaid = (
       securityLevel: 'strict',
       startOnLoad: false,
       suppressErrorRendering: true,
+      themeVariables: {
+        fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        fontSize: '16px',
+      },
+      flowchart: { nodeSpacing: 36, rankSpacing: 44, padding: 12 },
     })
 
     const { svg } = await mermaid.render(`standalone-mermaid-${nextId++}`, sanitizeMermaid(code))

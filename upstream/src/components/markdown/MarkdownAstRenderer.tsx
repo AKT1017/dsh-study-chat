@@ -12,10 +12,14 @@ import { CitationLink } from '../search/CitationLink.js'
 import { CodeBlock } from './CodeBlock.js'
 import { ImageAsLink, Link } from './Link.js'
 import { InlineMath, MathBlock } from './MathFormula.js'
+import { SvgDiagram } from './SvgDiagram.js'
 
 const Html = memo(function Html({ value }: { value: string }) {
   if (/^<br\s*\/?>$/i.test(value)) {
     return <br />
+  }
+  if (/^(?:\s*<\?xml[^>]*>\s*)?<svg\b[\s\S]*<\/svg>\s*$/i.test(value)) {
+    return <SvgDiagram code={value} />
   }
   return <span className="ds-markdown-html">{value}</span>
 })

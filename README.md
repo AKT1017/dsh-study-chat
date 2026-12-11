@@ -33,16 +33,15 @@ npx dsh plugin --profile desktop add 'link:.'
 
 ## 斜杠命令与聊天快捷功能
 
-在输入框键入 `/` 打开命令面板，方向键选择，Enter 执行或进入内容输入，Tab 补全，Esc 收起。除会话管理命令外，新增 18 个可直接发送的任务快捷方式：`/explain`、`/eli5`、`/summarize`、`/translate`、`/rewrite`、`/proofread`、`/email`、`/plan`、`/todo`、`/brainstorm`、`/compare`、`/quiz`、`/flashcards`、`/review`、`/debug`、`/mindmap`、`/flowchart`、`/chart`。
+主命令面板收敛为会话管理、上下文、Skill、`/task` 和 `/help`。输入 `/task` 后再选择任务类型，不会在日常输入时铺开 18 个独立命令。格式为 `/task 类型 内容`，支持讲解、简单解释、总结、翻译、改写、校对、邮件、计划、待办、头脑风暴、比较、测验、记忆卡、审阅、排查、思维导图、流程图和图表。
 
 CLI 选择、网页搜索权限、CLI 等待时间、参与自动模式的 CLI 和历史附带设置都放在「设置 → 通用 → CLI 协作」。聊天输入框不再显示 CLI 模式切换器。CLI 结果会继续显示在对应回复的来源展开区，方便核对原文和用量。
 
 ## 图表、思维导图与 SVG
 
-回复中的 `mermaid` 代码块会显示 Mermaid 图形，并可切换源码；支持 Mermaid 提供的 mindmap、flowchart、sequenceDiagram、classDiagram、timeline、pie 等语法。可用 `/mindmap`、`/flowchart` 或 `/chart` 要求模型生成可直接渲染的图。
+回复中的 `mermaid` 代码块会渲染 Mermaid 图形，并可切换源码；支持思维导图、流程图、时序图、饼图等语法。可用 `/task mindmap 内容`、`/task flowchart 内容` 或 `/task chart 内容` 要求模型生成图形。
 
-以 `svg` 语言标记的代码块会在安全过滤后显示 SVG 图形，也可切回源码。图形画布适配聊天气泡宽度，可拖动平移、按钮缩放和复位，也支持 Ctrl/⌘ 加滚轮缩放。过滤器只保留常用图形元素、属性和本地图内引用，移除脚本、事件处理器、外部链接和嵌入式 HTML；普通 Markdown 图片仍按原版以链接形式显示。
-
+以 `svg` 语言标记的代码块和独立 SVG 标签会经过安全过滤后渲染，支持切回源码。脚本、事件处理器、外部引用和嵌入式 HTML 会被移除。图形适配聊天气泡宽度，支持拖动、按钮缩放/复位和 Ctrl/⌘ 加滚轮缩放；提示词会限制图表密度并要求清晰字号。
 ## 自动协助与模型
 
 自动模式先由 DeepSeek Flash 判断是否需要 CLI。普通问答直接生成最终回复，复杂题只调用路由选中的 CLI。调用结果作为资料交给最终模型汇总，回复底部可分别展开原文和用量。CLI 一路失败时，最终回答仍会继续。
