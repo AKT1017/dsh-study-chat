@@ -1,0 +1,64 @@
+{
+  "name": "dsh-study-chat",
+  "version": "0.5.2",
+  "description": "DeepSeek Harness 独立对话和右侧聊天标签",
+  "type": "module",
+  "exports": {
+    ".": "./host.js",
+    "./client": "./dist/client.js",
+    "./package.json": "./package.json",
+    "./typert": "./typert.js"
+  },
+  "files": [
+    "host.js",
+    "proxy.js",
+    "protocol.js",
+    "typert.js",
+    "dist",
+    "upstream/LICENSE",
+    "cordis.patch.yml",
+    "README.md",
+    "local-tools.js",
+    "custom-provider.js"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-primitives",
+        "@deepseek-ai/dsh-api-remotes"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "clsx": "2.1.1",
+    "fflate": "0.8.3",
+    "idb": "8.0.3",
+    "katex": "0.16.22",
+    "mdast-util-find-and-replace": "3.0.2",
+    "mdast-util-from-markdown": "2.0.3",
+    "mdast-util-gfm": "3.1.0",
+    "mdast-util-math": "3.0.0",
+    "mermaid": "11.10.1",
+    "micromark-extension-gfm": "3.0.0",
+    "micromark-extension-llm-math": "3.1.0",
+    "prismjs": "1.30.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "zustand": "4.4.7"
+  },
+  "dependencies": {
+    "zod": "^4.0.0"
+  }
+}

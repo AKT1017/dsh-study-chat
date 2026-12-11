@@ -1,0 +1,8 @@
+.sources { margin-block: 8px 4px; color: var(--dsw-alias-label-secondary); font-size: 12px; }
+.sources summary { cursor: pointer; width: fit-content; max-width: 100%; }
+.sources summary:hover { color: var(--dsw-alias-brand-text); }
+.item { margin-block: 6px; padding: 7px 10px; border: 1px solid var(--dsw-alias-border-l2); border-radius: 8px; overflow-wrap: anywhere; }
+.item summary > span, .usage > span { margin-inline-start: 9px; display: inline-block; }
+.usage { display: flex; flex-wrap: wrap; column-gap: 9px; margin-block: 6px; font-variant-numeric: tabular-nums; }
+.usage > span { margin-inline-start: 0; }
+.item > :not(summary):not(.usage) { color: var(--dsw-alias-label-primary); }

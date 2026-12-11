@@ -1,0 +1,13 @@
+.section { display: grid; gap: 8px; margin: 16px 0; font-size: 13px; }
+.section select, .section button {
+  font: inherit; padding: 4px 8px; border-radius: 6px; color: inherit;
+  border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-base);
+}
+.status { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; color: var(--dsw-alias-label-secondary); }
+.status button { cursor: pointer; }
+
+.field { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.field input {
+  min-width: 0; width: min(100%, 280px); padding: 5px 8px; border-radius: 6px; font: inherit;
+  border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-base); color: inherit;
+}

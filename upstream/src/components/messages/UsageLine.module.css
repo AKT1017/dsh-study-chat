@@ -1,0 +1,14 @@
+.line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 0.55rem;
+  row-gap: 0.12rem;
+  margin-block: 0.4rem 0.1rem;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 0.69rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.line > span { white-space: nowrap; }
+.line > span + span::before { content: "·"; margin-inline-end: 0.55rem; opacity: 0.58; }
