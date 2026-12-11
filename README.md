@@ -41,7 +41,7 @@ CLI 选择、网页搜索权限、CLI 等待时间、参与自动模式的 CLI �
 
 回复中的 `mermaid` 代码块会显示 Mermaid 图形，并可切换源码；支持 Mermaid 提供的 mindmap、flowchart、sequenceDiagram、classDiagram、timeline、pie 等语法。可用 `/mindmap`、`/flowchart` 或 `/chart` 要求模型生成可直接渲染的图。
 
-以 `svg` 语言标记的代码块会在安全过滤后显示 SVG 图形，也可切回源码。过滤器只保留常用图形元素、属性和本地图内引用，移除脚本、事件处理器、外部链接和嵌入式 HTML；普通 Markdown 图片仍按原版以链接形式显示。
+以 `svg` 语言标记的代码块会在安全过滤后显示 SVG 图形，也可切回源码。图形画布适配聊天气泡宽度，可拖动平移、按钮缩放和复位，也支持 Ctrl/⌘ 加滚轮缩放。过滤器只保留常用图形元素、属性和本地图内引用，移除脚本、事件处理器、外部链接和嵌入式 HTML；普通 Markdown 图片仍按原版以链接形式显示。
 
 ## 自动协助与模型
 

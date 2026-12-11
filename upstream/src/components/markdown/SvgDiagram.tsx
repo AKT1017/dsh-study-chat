@@ -1,4 +1,5 @@
 import { memo, useMemo } from 'react'
+import { DiagramViewport } from './DiagramViewport.js'
 
 const tags = new Set(['svg', 'g', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon',
   'text', 'tspan', 'defs', 'lineargradient', 'radialgradient', 'stop', 'clippath', 'mask', 'marker',
@@ -50,6 +51,6 @@ export function sanitizeSvg(source: string): string | null {
 export const SvgDiagram = memo(function SvgDiagram({ code }: { code: string }) {
   const safeSvg = useMemo(() => sanitizeSvg(code), [code])
   return safeSvg
-    ? <div className="md-svg-diagram" role="img" dangerouslySetInnerHTML={{ __html: safeSvg }} />
+    ? <DiagramViewport><div className="md-svg-diagram" role="img" dangerouslySetInnerHTML={{ __html: safeSvg }} /></DiagramViewport>
     : <div className="md-mermaid-status" role="status">SVG 无法安全解析或内容格式无效</div>
 })

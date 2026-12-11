@@ -1,6 +1,6 @@
 {
   "name": "dsh-study-chat",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "DeepSeek Harness 独立对话和右侧聊天标签",
   "type": "module",
   "exports": {
