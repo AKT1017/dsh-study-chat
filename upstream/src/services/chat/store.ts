@@ -1103,7 +1103,7 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
             const results = await consult(engine, request.question.content, context, cliNotes, controller.signal, {
               fast: true,
               seconds: options.cliSeconds,
-              web: Boolean(initial.search),
+              web: options.cliWebSearch,
               onUpdate(rows) { reply = { ...reply, cliUsage: rows }; flush() },
             })
             cliMs = Math.round(performance.now() - started)

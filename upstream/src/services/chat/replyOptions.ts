@@ -9,10 +9,12 @@ type Options = {
   allowCodex: boolean
   includeHistory: boolean
   cliSeconds: number
+  cliWebSearch: boolean
 }
 const key = 'dsh-chat:reply-options.v1'
 const defaults: Options = {
-  model: 'deepseek-flash', maxTokens: 0, allowClaude: true, allowCodex: true, includeHistory: true, cliSeconds: 40,
+  model: 'deepseek-flash', maxTokens: 0, allowClaude: true, allowCodex: true, includeHistory: true,
+  cliSeconds: 40, cliWebSearch: true,
 }
 const variants = ['deepseek-flash', 'deepseek-v4-pro', 'custom']
 const subscribers = new Set<() => void>()
@@ -26,6 +28,7 @@ function read(): Options {
       allowCodex: saved.allowCodex !== false,
       includeHistory: saved.includeHistory !== false,
       cliSeconds: [20, 40, 60].includes(saved.cliSeconds) ? saved.cliSeconds : defaults.cliSeconds,
+      cliWebSearch: saved.cliWebSearch !== false,
     }
   } catch { return defaults }
 }

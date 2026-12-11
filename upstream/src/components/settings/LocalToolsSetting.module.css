@@ -11,3 +11,4 @@
   min-width: 0; width: min(100%, 280px); padding: 5px 8px; border-radius: 6px; font: inherit;
   border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-base); color: inherit;
 }
+.check { display: flex; gap: 8px; align-items: center; cursor: pointer; }

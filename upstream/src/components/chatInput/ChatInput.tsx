@@ -33,10 +33,10 @@ import { VoiceButton } from './VoiceButton.js'
 import { Spectrum } from './Spectrum.js'
 import { useTranslate } from '../../i18n/index.js'
 import styles from './ChatInput.module.css'
-import { localCall, setEngine, useEngine } from '../../services/chat/localTools.js'
+import { localCall } from '../../services/chat/localTools.js'
 import { useReplyOptions } from '../../services/chat/replyOptions.js'
 import { useSlashCommands } from './useSlashCommands.js'
-import { commandMatches, CommandMenu, RoutePicker, type CommandEntry } from './CommandMenu.js'
+import { commandMatches, CommandMenu, type CommandEntry } from './CommandMenu.js'
 
 /** 输入框：自适应高度的文本框 + 文件 + 深度思考与智能搜索开关 + 语音输入 + 发送 / 停止 */
 export const ChatInput = memo(function ChatInput({ sessionId }: { sessionId: string | null }) {
@@ -50,8 +50,6 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
   const { text, attachments } = draft
   const setText = (value: string) => setDraftText(sessionId, value)
   const slash = useSlashCommands(sessionId, setText)
-  const engine = useEngine()
-  const cliMode = engine !== 'auto' && engine !== 'deepseek'
   const model = useReplyOptions().model
   const menuId = useId()
   const [dismissed, setDismissed] = useState(false)
@@ -293,22 +291,21 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
               <span className={styles.toggleLabel}>{t('thinkingSwitch')}</span>
             </button>
           </Tooltip>
-          <Tooltip content={cliMode ? '由所选 CLI 按需搜索，DeepSeek 只总结' : engine === 'auto' ? '由本轮选中的处理器负责搜索' : t('deactivatedSearchTooltip')}>
+          <Tooltip content={t('deactivatedSearchTooltip')}>
             <button
               type="button"
               className={clsx(styles.toggle, search && styles.selected)}
-              aria-label={cliMode ? 'CLI 网页搜索' : t('search')}
+              aria-label={t('search')}
               aria-pressed={search}
-              disabled={model === 'custom' && engine === 'deepseek'}
+              disabled={model === 'custom'}
               onClick={() => setSearch(!search)}
             >
               <IconGlobeLanguageOutline14 />
-              <span className={styles.toggleLabel}>{cliMode ? 'CLI 网页搜索' : t('search')}</span>
+              <span className={styles.toggleLabel}>{t('search')}</span>
             </button>
           </Tooltip>
         </div>
         <div className={styles.right}>
-          <RoutePicker value={engine} onChange={setEngine} />
           <VoiceButton
             status={voice.status}
             disabled={!voice.available}

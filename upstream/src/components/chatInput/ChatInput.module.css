@@ -354,8 +354,3 @@
 .commandDescription { display: block; line-height: 1.35; }
 .commandKeys { display: flex; align-items: center; gap: 5px; padding: 5px 9px; border-top: 1px solid var(--dsw-alias-border-l1); font-size: 10px; }
 .commandKeys kbd { padding: 0 3px; border: 1px solid var(--dsw-alias-border-l2); border-radius: 3px; }
-.routePicker {
-  max-width: 132px; height: 28px; padding-inline: 5px; border: 1px solid var(--dsw-alias-border-l2);
-  border-radius: 7px; color: var(--dsw-alias-label-primary); background: var(--dsw-specific-input-major);
-  font: inherit; font-size: 12px; cursor: pointer;
-}

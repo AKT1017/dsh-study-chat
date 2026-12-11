@@ -31,20 +31,17 @@ npx dsh plugin --profile desktop add 'link:.'
 
 用量来自 DeepSeek Messages API。价格采用官方公开美元费率。工作日可能适用峰时价格的时段显示区间，覆盖公共假日等适用谷价的情形。旧记录保留原先保存的用量字段，缺失项目显示为空。官方 ZIP 历史格式不包含插件新增的费用和上下文元数据。
 
-## 斜杠命令和 CLI
+## 斜杠命令与聊天快捷功能
 
-在输入框键入 `/` 打开命令面板，方向键选择，Enter 执行或进入参数输入，Tab 补全，Esc 收起。`/skill ` 会列出匹配的本机技能。
+在输入框键入 `/` 打开命令面板，方向键选择，Enter 执行或进入内容输入，Tab 补全，Esc 收起。除会话管理命令外，新增 18 个可直接发送的任务快捷方式：`/explain`、`/eli5`、`/summarize`、`/translate`、`/rewrite`、`/proofread`、`/email`、`/plan`、`/todo`、`/brainstorm`、`/compare`、`/quiz`、`/flashcards`、`/review`、`/debug`、`/mindmap`、`/flowchart`、`/chart`。
 
-- `/clear` 开启空白会话，旧聊天仍在历史里。
-- `/context` 查看上下文、摘要和已加载 Skill。`/compact` 用 DeepSeek 摘要较早文字，保留最近两轮与全部原始历史。摘要仅用于匹配的会话分支。
-- `/skills` 列出识别到的本机 Skill。`/skill 名称` 读取 Skill 说明并加入后续请求，`/unskill` 卸载。此方式加载 SKILL.md 的文字，不运行 Skill 中的脚本或工具。
-- `/claude 问题`、`/codex 问题` 和 `/both 问题` 临时选用 CLI，双 CLI 并行返回，最终模型汇总后可展开来源原文。`/deepseek 问题` 临时回到 DeepSeek。
-- `/cli` 重新检测 CLI。可在输入框右侧选择自动、直接回答、Claude Code、Codex 或双 CLI，也可用 `/use auto|deepseek|claude|codex|both`。
+CLI 选择、网页搜索权限、CLI 等待时间、参与自动模式的 CLI 和历史附带设置都放在「设置 → 通用 → CLI 协作」。聊天输入框不再显示 CLI 模式切换器。CLI 结果会继续显示在对应回复的来源展开区，方便核对原文和用量。
 
-CLI 处理发送对话文本和已加载的 Skill 说明，附件继续走 DeepSeek。Claude 使用已登录的本机账号并关闭工具和 hooks，Codex 使用只读沙箱并关闭 shell 工具和插件。两者按各自账号及额度运行，界面只显示 CLI 实际返回的用量和费用字段。
+## 图表、思维导图与 SVG
 
-外观已恢复官方主题，可继续在原版浅色、深色和跟随系统之间切换。
+回复中的 `mermaid` 代码块会显示 Mermaid 图形，并可切换源码；支持 Mermaid 提供的 mindmap、flowchart、sequenceDiagram、classDiagram、timeline、pie 等语法。可用 `/mindmap`、`/flowchart` 或 `/chart` 要求模型生成可直接渲染的图。
 
+以 `svg` 语言标记的代码块会在安全过滤后显示 SVG 图形，也可切回源码。过滤器只保留常用图形元素、属性和本地图内引用，移除脚本、事件处理器、外部链接和嵌入式 HTML；普通 Markdown 图片仍按原版以链接形式显示。
 
 ## 自动协助与模型
 
@@ -54,7 +51,7 @@ CLI 处理发送对话文本和已加载的 Skill 说明，附件继续走 DeepS
 
 自动协助默认使用较轻的推理设置，每路默认等待 40 秒，可改为 20 或 60 秒。双路并行时，已有一路给出答案后最多再等另一方 8 秒。手动选择 CLI 同样使用低推理强度和相同等待上限。回复用量行可查看分流、CLI 等待和首字耗时，来源卡片显示每路耗时。
 
-直接回答时，搜索由 DeepSeek 负责。选择 Claude Code、Codex 或双 CLI 时，输入框的「CLI 网页搜索」开关只授权所选 CLI 使用网页工具。自动模式按实际路线交给 DeepSeek 或 CLI 搜索。CLI 返回后，DeepSeek 关闭搜索、网页读取和深度思考，仅做精简总结。
+直接回答时，搜索由 DeepSeek 负责。CLI 模式、网页搜索权限与等待时间都在设置中统一控制。自动模式按实际路线交给 DeepSeek 或 CLI 搜索。CLI 返回后，DeepSeek 关闭搜索、网页读取和深度思考，仅做精简总结。
 
 ## 开发检查
 

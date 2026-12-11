@@ -18,6 +18,9 @@ export type CliReply = {
 export type LocalSkill = { name: string; text: string }
 export type ToolStatus = { name: string; installed: boolean; authenticated: boolean | null }
 export type CompactedContext = { ids: string[]; summary: string }
+export const backendNames = {
+  auto: '自动', deepseek: '直接回答', claude: 'Claude Code', codex: 'Codex', both: 'Claude + Codex',
+}
 const routeKey = 'dsh-chat:default-engine'
 const routes: Engine[] = ['auto', 'deepseek', 'claude', 'codex', 'both']
 const routeEvent = 'dsh-chat:route-change'

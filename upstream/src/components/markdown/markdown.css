@@ -369,6 +369,23 @@
   }
 }
 
+.md-svg-diagram {
+  display: grid;
+  place-items: center;
+  min-height: 96px;
+  max-height: min(70vh, 720px);
+  padding: 16px;
+  overflow: auto;
+  background: var(--dsw-alias-bg-base);
+
+  > svg {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: 68vh;
+  }
+}
+
 .md-mermaid-status {
   display: flex;
   align-items: center;
